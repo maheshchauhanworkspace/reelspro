@@ -1,5 +1,6 @@
 {
     "github.gitProtocol": "https",
     "git.alwaysShowStagedChangesResourceGroup": true,
-    "git.enableCommitSigning": true
+    "git.enableCommitSigning": true,
+    "css.lint.unknownAtRules": "ignore"
 }

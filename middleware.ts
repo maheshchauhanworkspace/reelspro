@@ -20,7 +20,7 @@ export default withAuth(
                 }
 
                 //public
-                if (pathname === "/" || pathname.startsWith("api/videos")) {
+                if (pathname === "/" || pathname.startsWith("/api/videos")) {
                     return true
                 }
 
@@ -31,5 +31,5 @@ export default withAuth(
 )
 
 export const config = {
-    matcher: ["/((?!_next/static|_next/images|favico|public/).*)"],
+    matcher: ["/((?!_next/static|_next/images|favicon.ico|public/).*)"],
 }
