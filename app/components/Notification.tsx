@@ -26,11 +26,11 @@ const NotificationContext = createContext<NotificationContextType | undefined>(
     undefined
 );
 
-const TYPE_STYLES: Record<NotificationType, string> = {
-    success: "bg-emerald-600 text-white",
-    error: "bg-red-600 text-white",
-    warning: "bg-amber-500 text-black",
-    info: "bg-sky-600 text-white",
+const ALERT_CLASSES: Record<NotificationType, string> = {
+    success: "alert-success",
+    error: "alert-error",
+    warning: "alert-warning",
+    info: "alert-info",
 };
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
@@ -72,12 +72,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="fixed bottom-4 right-4 z-50"
+                    className="toast toast-bottom toast-end z-[100]"
                 >
                     <div
-                        className={`rounded-lg px-4 py-3 text-sm font-medium shadow-lg ${TYPE_STYLES[notification.type]}`}
+                        className={`alert ${ALERT_CLASSES[notification.type]}`}
                     >
-                        {notification.message}
+                        <span>{notification.message}</span>
                     </div>
                 </div>
             )}

@@ -20,7 +20,13 @@ export default withAuth(
                 }
 
                 //public
-                if (pathname === "/" || pathname.startsWith("/api/videos")) {
+                if (
+                    pathname === "/" ||
+                    pathname.startsWith("/api/videos") ||
+                    pathname.startsWith("/videos") ||
+                    pathname.startsWith("/api/images") ||
+                    pathname.startsWith("/images")
+                ) {
                     return true
                 }
 
