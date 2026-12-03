@@ -2,13 +2,12 @@
 
 import { Image } from "@imagekit/next";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, Heart, ImageIcon } from "lucide-react";
-import { type IImage } from "@/models/Images";
+import { ArrowUpRight, ImageIcon, MessageCircle } from "lucide-react";
+import { type ImageDTO } from "@/lib/api-client";
+import LikeButton from "./LikeButton";
 
-export default function ImageComponent({ image }: { image: IImage }) {
+export default function ImageComponent({ image }: { image: ImageDTO }) {
     const imageId = image._id?.toString() ?? "";
-    const [liked, setLiked] = useState(false);
 
     const width = image.transformation?.width ?? 1080;
     const height = image.transformation?.height ?? 1350;
@@ -53,21 +52,22 @@ export default function ImageComponent({ image }: { image: IImage }) {
                     </div>
 
                     <div className="flex items-center justify-between border-t border-base-200 pt-2.5">
-                        <button
-                            type="button"
-                            onClick={() => setLiked((prev) => !prev)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-[#dc2743]"
-                            aria-label={liked ? "Unlike photo" : "Like photo"}
-                        >
-                            <Heart
-                                className={`h-4 w-4 transition-transform active:scale-125 ${
-                                    liked
-                                        ? "fill-[#dc2743] text-[#dc2743]"
-                                        : ""
-                                }`}
+                        <div className="flex items-center gap-3">
+                            <LikeButton
+                                type="image"
+                                id={imageId}
+                                likeCount={image.likeCount}
+                                likedByMe={image.likedByMe}
                             />
-                            {liked ? "Liked" : "Like"}
-                        </button>
+                            <Link
+                                href={`/images/${imageId}#comments`}
+                                aria-label="Comments"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-[#dc2743]"
+                            >
+                                <MessageCircle className="h-4 w-4" />
+                                {image.commentCount ?? 0}
+                            </Link>
+                        </div>
 
                         <Link
                             href={`/images/${imageId}`}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Providers from "./components/Providers";
 import Header from "./components/Header";
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Providers>
                     <Header />
                     <main className="flex-1">{children}</main>
-                    <Footer />
+                    <Suspense fallback={null}>
+                        <Footer />
+                    </Suspense>
                 </Providers>
             </body>
         </html>

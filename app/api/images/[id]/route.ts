@@ -1,6 +1,9 @@
+import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
+import { serializeComments, serializeContent } from "@/lib/social";
 import ImageModel from "@/models/Images";
 import mongoose from "mongoose";
+import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -16,6 +19,9 @@ export async function GET(
             );
         }
 
+        const session = await getServerSession(authOptions);
+        const userId = session?.user?.id;
+
         await connectToDatabase();
         const image = await ImageModel.findById(id).lean();
 
@@ -26,7 +32,13 @@ export async function GET(
             );
         }
 
-        return NextResponse.json(image, { status: 200 });
+        return NextResponse.json(
+            {
+                ...serializeContent(image, userId),
+                comments: serializeComments(image.comments, userId),
+            },
+            { status: 200 }
+        );
     } catch (error) {
         console.error("Failed to fetch image:", error);
         return NextResponse.json(

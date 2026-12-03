@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ImageIcon, PlusSquare } from "lucide-react";
-import { type IImage } from "@/models/Images";
+import { type ImageDTO } from "@/lib/api-client";
 import ImageComponent from "./ImageComponent";
 
 interface ImageFeedProps {
-    images: IImage[];
+    images: ImageDTO[];
 }
 
 export default function ImageFeed({ images }: ImageFeedProps) {

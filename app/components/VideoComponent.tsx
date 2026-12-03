@@ -2,13 +2,12 @@
 
 import { Video } from "@imagekit/next";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, Film, Heart } from "lucide-react";
-import { type IVideo } from "@/models/Videos";
+import { ArrowUpRight, Film, MessageCircle } from "lucide-react";
+import { type VideoDTO } from "@/lib/api-client";
+import LikeButton from "./LikeButton";
 
-export default function VideoComponent({ video }: { video: IVideo }) {
+export default function VideoComponent({ video }: { video: VideoDTO }) {
     const videoId = video._id?.toString() ?? "";
-    const [liked, setLiked] = useState(false);
 
     return (
         <article className="group rounded-2xl bg-base-300/60 p-[1px] transition-all duration-300 hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:shadow-xl">
@@ -26,6 +25,11 @@ export default function VideoComponent({ video }: { video: IVideo }) {
                             },
                         ]}
                         controls={video.controls ?? true}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
                         className="h-full w-full object-cover"
                     />
                     <span className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
@@ -52,21 +56,22 @@ export default function VideoComponent({ video }: { video: IVideo }) {
                     </div>
 
                     <div className="flex items-center justify-between border-t border-base-200 pt-2.5">
-                        <button
-                            type="button"
-                            onClick={() => setLiked((prev) => !prev)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-[#dc2743]"
-                            aria-label={liked ? "Unlike reel" : "Like reel"}
-                        >
-                            <Heart
-                                className={`h-4 w-4 transition-transform active:scale-125 ${
-                                    liked
-                                        ? "fill-[#dc2743] text-[#dc2743]"
-                                        : ""
-                                }`}
+                        <div className="flex items-center gap-3">
+                            <LikeButton
+                                type="video"
+                                id={videoId}
+                                likeCount={video.likeCount}
+                                likedByMe={video.likedByMe}
                             />
-                            {liked ? "Liked" : "Like"}
-                        </button>
+                            <Link
+                                href={`/videos/${videoId}#comments`}
+                                aria-label="Comments"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-[#dc2743]"
+                            >
+                                <MessageCircle className="h-4 w-4" />
+                                {video.commentCount ?? 0}
+                            </Link>
+                        </div>
 
                         <Link
                             href={`/videos/${videoId}`}

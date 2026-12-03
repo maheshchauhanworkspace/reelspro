@@ -1,17 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { Clapperboard, Heart } from "lucide-react";
 import { useSession } from "next-auth/react";
 
 export default function Footer() {
     const { data: session } = useSession();
-    const [year, setYear] = useState(2026);
-
-    useEffect(() => {
-        setYear(new Date().getFullYear());
-    }, []);
+    const year = new Date().getFullYear();
 
     return (
         <footer className="mt-16 border-t border-base-300/80 bg-base-100/70 backdrop-blur-md">

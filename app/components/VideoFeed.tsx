@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Clapperboard, PlusSquare } from "lucide-react";
-import { type IVideo } from "@/models/Videos";
+import { type VideoDTO } from "@/lib/api-client";
 import VideoComponent from "./VideoComponent";
 
 interface VideoFeedProps {
-    videos: IVideo[];
+    videos: VideoDTO[];
 }
 
 export default function VideoFeed({ videos }: VideoFeedProps) {

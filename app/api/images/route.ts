@@ -1,15 +1,22 @@
 import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
+import { serializeContent } from "@/lib/social";
 import ImageModel, { IMAGE_DIMENSIONS, type IImage } from "@/models/Images";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions);
         await connectToDatabase();
-        const images = await ImageModel.find({}).sort({ createdAt: -1 }).lean();
+        const images = await ImageModel.find({})
+            .sort({ createdAt: -1 })
+            .lean();
 
-        return NextResponse.json(images ?? [], { status: 200 });
+        return NextResponse.json(
+            images.map((image) => serializeContent(image, session?.user?.id)),
+            { status: 200 }
+        );
     } catch (error) {
         console.error("Failed to fetch images:", error);
         return NextResponse.json(

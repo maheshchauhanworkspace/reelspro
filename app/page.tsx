@@ -11,43 +11,47 @@ import {
     Sparkles,
     Zap,
 } from "lucide-react";
-import { apiClient } from "@/lib/api-client";
-import { type IVideo } from "@/models/Videos";
-import { type IImage } from "@/models/Images";
+import { apiClient, type ImageDTO, type VideoDTO } from "@/lib/api-client";
 import VideoFeed from "./components/VideoFeed";
 import ImageFeed from "./components/ImageFeed";
 
 type FeedTab = "all" | "videos" | "images";
 
 export default function Home() {
-    const [videos, setVideos] = useState<IVideo[]>([]);
-    const [images, setImages] = useState<IImage[]>([]);
+    const [videos, setVideos] = useState<VideoDTO[]>([]);
+    const [images, setImages] = useState<ImageDTO[]>([]);
     const [activeTab, setActiveTab] = useState<FeedTab>("all");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
     const { data: session } = useSession();
 
-    const fetchFeed = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const [videoData, imageData] = await Promise.all([
-                apiClient.getVideos(),
-                apiClient.getImages(),
-            ]);
-            setVideos(Array.isArray(videoData) ? videoData : []);
-            setImages(Array.isArray(imageData) ? imageData : []);
-        } catch (err) {
-            console.error("Error fetching feed:", err);
-            setError("Could not load the feed right now. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchFeed();
-    }, []);
+        let active = true;
+
+        Promise.all([apiClient.getVideos(), apiClient.getImages()])
+            .then(([videoData, imageData]) => {
+                if (!active) return;
+                setVideos(Array.isArray(videoData) ? videoData : []);
+                setImages(Array.isArray(imageData) ? imageData : []);
+                setError(null);
+            })
+            .catch((err) => {
+                if (!active) return;
+                console.error("Error fetching feed:", err);
+                setError(
+                    "Could not load the feed right now. Please try again."
+                );
+            })
+            .finally(() => {
+                if (!active) return;
+                setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [reloadKey]);
 
     return (
         <div className="relative overflow-hidden">
@@ -236,7 +240,11 @@ export default function Home() {
                         <span>{error}</span>
                         <button
                             type="button"
-                            onClick={fetchFeed}
+                            onClick={() => {
+                                setLoading(true);
+                                setError(null);
+                                setReloadKey((key) => key + 1);
+                            }}
                             className="btn btn-sm btn-ghost"
                         >
                             Retry

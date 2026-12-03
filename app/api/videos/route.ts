@@ -1,15 +1,20 @@
 import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
+import { serializeContent } from "@/lib/social";
 import Video, { IVideo } from "@/models/Videos";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions);
         await connectToDatabase();
         const videos = await Video.find({}).sort({ createdAt: -1 }).lean();
 
-        return NextResponse.json(videos ?? [], { status: 200 });
+        return NextResponse.json(
+            videos.map((video) => serializeContent(video, session?.user?.id)),
+            { status: 200 }
+        );
     } catch (error) {
         console.error("Failed to fetch videos:", error);
         return NextResponse.json(

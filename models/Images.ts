@@ -1,4 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import commentSchema, { type IComment } from "./Comment";
 
 export const IMAGE_DIMENSIONS = {
     width: 1080,
@@ -8,13 +9,15 @@ export const IMAGE_DIMENSIONS = {
 export interface IImage {
     _id?: mongoose.Types.ObjectId;
     title: string;
-    description?: string;
+    description: string;
     imageUrl: string;
     transformation?: {
         height: number;
         width: number;
         quality?: number;
     };
+    likes?: mongoose.Types.ObjectId[];
+    comments?: IComment[];
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -29,6 +32,8 @@ const imageSchema = new Schema<IImage>(
             width: { type: Number, default: IMAGE_DIMENSIONS.width },
             quality: { type: Number, min: 1, max: 100 },
         },
+        likes: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] },
+        comments: { type: [commentSchema], default: [] },
     },
     { timestamps: true }
 );
